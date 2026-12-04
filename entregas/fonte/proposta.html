@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8" />
+<title>JHARD Systems Development — Proposta e Documentação · Oliver Painting</title>
+<style>
+@font-face { font-family: "Manrope"; src: url("manrope.woff2") format("woff2"); font-weight: 200 800; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Manrope"; src: url("manrope-ext.woff2") format("woff2"); font-weight: 200 800; unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+
+@page { size: A4; margin: 0; }
+:root {
+  --ink: #0e1116; --graphite: #1a1f28; --slate: #2a303b;
+  --paper: #f7f7f4; --white: #ffffff; --line: #e3e3dc; --muted: #626a77;
+  --cobalt: #2f5bff; --cobalt-deep: #1e3fd1; --cobalt-soft: #eaefff;
+  --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Manrope", "Segoe UI", sans-serif; color: var(--ink); background: #ccc; font-size: 10.2pt; line-height: 1.55; }
+.page { width: 210mm; height: 297mm; position: relative; overflow: hidden; background: var(--paper); page-break-after: always; padding: 22mm 20mm 24mm; }
+.page:last-child { page-break-after: auto; }
+
+/* elementos de identidade */
+.mono { font-family: var(--mono); letter-spacing: .04em; }
+.kicker { font-family: var(--mono); font-size: 7.6pt; letter-spacing: .22em; text-transform: uppercase; color: var(--cobalt); display: flex; align-items: center; gap: 8px; }
+.kicker::before { content: ""; width: 18px; height: 2px; background: var(--cobalt); }
+h1, h2, h3 { font-weight: 800; letter-spacing: -.02em; line-height: 1.08; }
+h2 { font-size: 25pt; margin-top: 8px; }
+h3 { font-size: 12pt; letter-spacing: -.01em; }
+p + p { margin-top: 8px; }
+.lead { font-size: 11.5pt; color: var(--slate); line-height: 1.6; max-width: 150mm; margin-top: 10px; }
+.muted { color: var(--muted); }
+.accent { color: var(--cobalt); }
+
+/* cabeçalho / rodapé de página */
+.run-head { position: absolute; top: 9mm; left: 20mm; right: 20mm; display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 6.8pt; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.run-head .brand { display: flex; align-items: center; gap: 7px; color: var(--ink); font-weight: 700; }
+.run-foot { position: absolute; bottom: 9mm; left: 20mm; right: 20mm; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 6.8pt; letter-spacing: .14em; color: var(--muted); border-top: 1px solid var(--line); padding-top: 3mm; }
+
+/* logótipo */
+.mark { display: inline-grid; place-items: center; border-radius: 22%; background: var(--cobalt); }
+.wordmark { display: flex; flex-direction: column; line-height: 1; }
+.wordmark b { font-weight: 800; letter-spacing: .14em; }
+.wordmark span { font-family: var(--mono); letter-spacing: .32em; text-transform: uppercase; }
+
+/* capa */
+.cover { background: var(--ink); color: var(--white); padding: 0; }
+.cover .grid-bg { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 10mm 10mm; }
+.cover .glow { position: absolute; width: 170mm; height: 170mm; right: -60mm; top: -50mm; border-radius: 50%; background: radial-gradient(circle, rgba(47,91,255,.55), rgba(47,91,255,0) 65%); }
+.cover-inner { position: relative; height: 100%; padding: 20mm; display: flex; flex-direction: column; }
+.cover h1 { font-size: 40pt; margin-top: 28mm; max-width: 150mm; }
+.cover h1 em { font-style: normal; color: #8ea6ff; }
+.cover .sub { margin-top: 7mm; font-size: 12pt; color: rgba(255,255,255,.72); max-width: 120mm; }
+.cover .shot { margin-top: auto; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 30px 60px rgba(0,0,0,.45); background: #222; }
+.cover .shot .bar { height: 7mm; background: #1d222b; display: flex; align-items: center; gap: 5px; padding: 0 4mm; }
+.cover .shot .bar i { width: 7px; height: 7px; border-radius: 50%; background: #3a404b; display: block; }
+.cover .shot .bar span { margin-left: 4mm; font-family: var(--mono); font-size: 6.5pt; color: #8a919c; background: #121620; padding: 1mm 4mm; border-radius: 4px; }
+.cover .shot img { display: block; width: 100%; }
+.cover-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin-top: 9mm; border-top: 1px solid rgba(255,255,255,.14); padding-top: 5mm; }
+.cover-meta div { font-size: 9pt; }
+.cover-meta small { display: block; font-family: var(--mono); font-size: 6.4pt; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.5); margin-bottom: 1.5mm; }
+
+/* cartões e grelhas */
+.cards-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.card { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 6mm; }
+.card.dark { background: var(--graphite); color: var(--white); border-color: var(--graphite); }
+.card.blue { background: var(--cobalt); color: var(--white); border-color: var(--cobalt); }
+.price { font-size: 36pt; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.price small { font-size: 12pt; font-weight: 600; letter-spacing: 0; opacity: .75; }
+.tag { display: inline-block; font-family: var(--mono); font-size: 6.6pt; letter-spacing: .18em; text-transform: uppercase; padding: 1.2mm 2.6mm; border-radius: 99px; background: var(--cobalt-soft); color: var(--cobalt-deep); }
+.card.dark .tag, .card.blue .tag { background: rgba(255,255,255,.14); color: #fff; }
+
+ul.check { list-style: none; }
+ul.check li { position: relative; padding-left: 6.5mm; margin-top: 2.4mm; }
+ul.check li::before { content: ""; position: absolute; left: 0; top: 1.3mm; width: 3.8mm; height: 3.8mm; border-radius: 50%; background: var(--cobalt-soft) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%231e3fd1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/70% no-repeat; }
+.card.dark ul.check li::before, .card.blue ul.check li::before { background-color: rgba(255,255,255,.16); background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>"); }
+
+.feature { display: grid; grid-template-columns: 11mm 1fr; gap: 4mm; padding: 4.2mm 0; border-top: 1px solid var(--line); }
+.feature:first-child { border-top: 0; }
+.feature .ico { width: 11mm; height: 11mm; border-radius: 10px; background: var(--ink); color: #fff; display: grid; place-items: center; }
+.feature .ico svg { width: 5.4mm; height: 5.4mm; }
+.feature p { color: var(--slate); margin-top: 1.2mm; font-size: 9.4pt; }
+.feature .incl { font-family: var(--mono); font-size: 7.4pt; color: var(--muted); margin-top: 1.8mm; letter-spacing: .02em; }
+
+.num { font-family: var(--mono); font-size: 8pt; color: var(--cobalt); font-weight: 700; }
+table { width: 100%; border-collapse: collapse; font-size: 9.4pt; }
+th { text-align: left; font-family: var(--mono); font-size: 6.8pt; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 2.6mm 3mm; border-bottom: 1.5px solid var(--ink); }
+td { padding: 2.6mm 3mm; border-bottom: 1px solid var(--line); }
+td.r, th.r { text-align: right; white-space: nowrap; }
+tr.total td { border-bottom: 0; border-top: 1.5px solid var(--ink); font-weight: 800; font-size: 11pt; }
+.phones { display: flex; gap: 6mm; justify-content: center; align-items: flex-start; }
+.phone { width: 44mm; border-radius: 7mm; background: var(--ink); padding: 2.2mm; box-shadow: 0 18px 30px rgba(14,17,22,.18); }
+.phone .scr { border-radius: 5mm; overflow: hidden; height: 88mm; }
+.phone img { width: 100%; display: block; }
+.phone.up { margin-top: -8mm; }
+.shot-frame { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 14px 30px rgba(14,17,22,.12); background: #fff; }
+.shot-frame img { display: block; width: 100%; }
+.caption { font-family: var(--mono); font-size: 6.8pt; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 2.4mm; }
+.toc { list-style: none; counter-reset: t; }
+.toc li { counter-increment: t; display: flex; gap: 4mm; align-items: baseline; padding: 2.6mm 0; border-bottom: 1px solid var(--line); font-weight: 600; }
+.toc li::before { content: "0" counter(t); font-family: var(--mono); font-size: 7.6pt; color: var(--cobalt); }
+.toc li span { margin-left: auto; font-family: var(--mono); font-size: 7.6pt; color: var(--muted); font-weight: 400; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; counter-reset: s; }
+.steps div { counter-increment: s; background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 4.5mm; font-size: 9pt; color: var(--slate); }
+.steps div::before { content: "0" counter(s); display: block; font-family: var(--mono); color: var(--cobalt); font-weight: 700; font-size: 8pt; margin-bottom: 2.5mm; }
+.steps b { display: block; color: var(--ink); font-size: 10pt; margin-bottom: 1mm; }
+.note { border-left: 3px solid var(--cobalt); background: var(--cobalt-soft); padding: 4mm 5mm; border-radius: 0 10px 10px 0; font-size: 9.2pt; color: var(--slate); }
+.sign { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; margin-top: 12mm; }
+.sign div { border-top: 1.5px solid var(--ink); padding-top: 2.5mm; font-size: 8.6pt; }
+.sign small { display: block; font-family: var(--mono); font-size: 6.6pt; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-top: 1mm; }
+.terms { columns: 2; column-gap: 8mm; font-size: 8.9pt; color: var(--slate); }
+.terms h4 { font-size: 9.6pt; color: var(--ink); margin-bottom: 1mm; break-after: avoid; }
+.terms section { break-inside: avoid; margin-bottom: 4.5mm; }
+.fill { color: var(--cobalt-deep); border-bottom: 1px dashed var(--cobalt); }
+</style>
+</head>
+<body>
+
+<!-- ============================== 1. CAPA ============================== -->
+<section class="page cover">
+  <div class="grid-bg"></div><div class="glow"></div>
+  <div class="cover-inner">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="mark" style="width:13mm;height:13mm">
+          <svg viewBox="0 0 48 48" width="34" height="34"><path d="M17 10v19a7 7 0 0 1-7 7" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/><path d="M26 10v26M38 10v26M26 23h12" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/><circle cx="38" cy="41.5" r="2.4" fill="#b9c8ff"/></svg>
+        </span>
+        <span class="wordmark"><b style="font-size:17pt">JHARD</b><span style="font-size:6.2pt;margin-top:4px;color:rgba(255,255,255,.65)">Systems Development</span></span>
+      </div>
+      <span class="mono" style="font-size:7pt;letter-spacing:.2em;color:rgba(255,255,255,.55)">REF. JH-2026-001</span>
+    </div>
+
+    <h1>Proposta de serviço &amp;<br><em>documentação</em> do website</h1>
+    <p class="sub">Website oficial da Oliver Painting — criação, publicação e plano de manutenção mensal. Tudo o que está incluído, explicado de forma clara.</p>
+
+    <div class="shot">
+      <div class="bar"><i></i><i></i><i></i><span>oliverpainting.pt</span></div>
+      <img src="img/desk-hero.jpg" alt="">
+    </div>
+
+    <div class="cover-meta">
+      <div><small>Cliente</small>Oliver Painting</div>
+      <div><small>Projeto</small>Website oficial</div>
+      <div><small>Data</small>28 de novembro de 2026</div>
+      <div><small>Validade</small>30 dias</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 2. RESUMO ============================== -->
+<section class="page">
+  <div class="run-head"><span class="brand"><span class="mark" style="width:5mm;height:5mm"><svg viewBox="0 0 48 48" width="12" height="12"><path d="M17 10v19a7 7 0 0 1-7 7M26 10v26M38 10v26M26 23h12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>JHARD Systems Development</span><span>Proposta · Oliver Painting</span></div>
+
+  <p class="kicker">Resumo</p>
+  <h2>Um website profissional,<br>publicado e acompanhado.</h2>
+  <p class="lead">Este documento descreve o website desenvolvido para a Oliver Painting e explica, ponto a ponto, o que está incluído no investimento inicial e na mensalidade de manutenção. O objetivo é simples: que saiba exatamente o que está a contratar.</p>
+
+  <div class="cards-2" style="margin-top:9mm">
+    <div class="card dark">
+      <span class="tag">1.º mês · pagamento único</span>
+      <p class="price" style="margin-top:5mm">150 €</p>
+      <p style="margin-top:3mm;color:rgba(255,255,255,.75);font-size:9.4pt">Criação completa do website, alojamento do primeiro mês e domínio por 12 meses. Valor total do primeiro mês.</p>
+      <ul class="check" style="margin-top:4mm;font-size:9.2pt">
+        <li>Design e desenvolvimento à medida</li>
+        <li>Alojamento — 1.º mês</li>
+        <li>Domínio — registo anual</li>
+        <li>Publicação, SSL e configuração</li>
+      </ul>
+    </div>
+    <div class="card blue">
+      <span class="tag">A partir do 2.º mês</span>
+      <p class="price" style="margin-top:5mm">40 € <small>/ mês</small></p>
+      <p style="margin-top:3mm;color:rgba(255,255,255,.85);font-size:9.4pt">Plano de manutenção: o website alojado, seguro, atualizado e com suporte sempre disponível.</p>
+      <ul class="check" style="margin-top:4mm;font-size:9.2pt">
+        <li>Alojamento mensal e segurança dos dados</li>
+        <li>Suporte 24 horas, 7 dias por semana</li>
+        <li>Atualizações semanais e a pedido</li>
+        <li>Melhorias, novas funções e gestão de ferramentas</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin-top:12mm">Neste documento</h3>
+  <ol class="toc" style="margin-top:3mm">
+    <li>O website desenvolvido <span>p. 03</span></li>
+    <li>Funcionalidades em detalhe <span>p. 04</span></li>
+    <li>Investimento inicial — 150 € <span>p. 05</span></li>
+    <li>Plano de manutenção — 40 € / mês <span>p. 06</span></li>
+    <li>Plano de pagamentos e resumo do 1.º ano <span>p. 08</span></li>
+    <li>Como funciona o suporte <span>p. 08</span></li>
+    <li>Condições gerais e contacto <span>p. 09</span></li>
+  </ol>
+
+  <div class="run-foot"><span>JHARD SYSTEMS DEVELOPMENT</span><span>02 / 09</span></div>
+</section>
+
+<!-- ============================== 3. O WEBSITE ============================== -->
+<section class="page">
+  <div class="run-head"><span class="brand"><span class="mark" style="width:5mm;height:5mm"><svg viewBox="0 0 48 48" width="12" height="12"><path d="M17 10v19a7 7 0 0 1-7 7M26 10v26M38 10v26M26 23h12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>JHARD Systems Development</span><span>01 · O website</span></div>
+
+  <p class="kicker">01 — O website desenvolvido</p>
+  <h2>Uma presença digital à<br>altura do vosso trabalho.</h2>
+  <p class="lead">Um website premium, desenhado a partir da identidade da Oliver Painting — azul-noite e dourado — com fotografia de arquitetura, animações elegantes e um caminho simples até ao pedido de orçamento.</p>
+
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:6mm;margin-top:8mm">
+    <div>
+      <div class="shot-frame"><img src="img/desk-servicos.jpg" alt=""></div>
+      <p class="caption">Página inicial — serviços</p>
+      <div class="shot-frame" style="margin-top:5mm"><img src="img/desk-portfolio.jpg" alt=""></div>
+      <p class="caption">Portefólio com filtros</p>
+    </div>
+    <div>
+      <h3>Páginas incluídas</h3>
+      <table style="margin-top:2mm">
+        <tr><td><span class="num">01</span>&nbsp; Início</td><td class="muted r">Apresentação</td></tr>
+        <tr><td><span class="num">02</span>&nbsp; Serviços</td><td class="muted r">10 serviços + FAQ</td></tr>
+        <tr><td><span class="num">03</span>&nbsp; Portefólio</td><td class="muted r">Galeria filtrável</td></tr>
+        <tr><td><span class="num">04</span>&nbsp; Projetos</td><td class="muted r">Página por projeto</td></tr>
+        <tr><td><span class="num">05</span>&nbsp; Orçamento</td><td class="muted r">Pedido por WhatsApp</td></tr>
+        <tr><td><span class="num">06</span>&nbsp; Contactos</td><td class="muted r">Área de serviço</td></tr>
+      </table>
+      <div class="note" style="margin-top:6mm">Adaptado a <b>telemóvel, tablet e computador</b>. Mais de metade das visitas a sites de serviços locais chega pelo telemóvel — por isso a versão móvel foi tratada com o mesmo cuidado.</div>
+      <div class="phones" style="margin-top:7mm;justify-content:flex-start;gap:4mm">
+        <div class="phone" style="width:32mm"><div class="scr" style="height:64mm"><img src="img/mob-inicio.jpg" alt=""></div></div>
+        <div class="phone" style="width:32mm;margin-top:6mm"><div class="scr" style="height:64mm"><img src="img/mob-orcamento.jpg" alt=""></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="run-foot"><span>JHARD SYSTEMS DEVELOPMENT</span><span>03 / 09</span></div>
+</section>
+
+<!-- ============================== 4. FUNCIONALIDADES ============================== -->
+<section class="page">
+  <div class="run-head"><span class="brand"><span class="mark" style="width:5mm;height:5mm"><svg viewBox="0 0 48 48" width="12" height="12"><path d="M17 10v19a7 7 0 0 1-7 7M26 10v26M38 10v26M26 23h12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>JHARD Systems Development</span><span>02 · Funcionalidades</span></div>
+
+  <p class="kicker">02 — Funcionalidades em detalhe</p>
+  <h2>O que o website faz<br>pelo vosso negócio.</h2>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 9mm;margin-top:7mm">
+    <div>
+      <div class="feature"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-3.5-7.1L21 3v5h-5"/><path d="M8 12h8M8 15.5h5"/></svg></span><div><h3>Orçamentos por WhatsApp</h3><p>O cliente preenche um formulário simples e o WhatsApp abre com a mensagem já escrita: nome, contacto, serviço, localização, tipo de imóvel e descrição. Sem servidores nem custos extra.</p></div></div>
+      <div class="feature"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><div><h3>Otimização para o Google</h3><p>Títulos e descrições por página, dados estruturados de empresa local, mapa do site e textos pensados para pesquisas como “pintores em Braga” ou “pintura de interiores Braga”.</p></div></div>
+      <div class="feature"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 15 5-5 4 4 3-3 6 6"/></svg></span><div><h3>Portefólio fácil de atualizar</h3><p>Galeria com filtros (Residencial, Comercial, Interiores, Renovações), página própria para cada projeto e visualização ampliada das fotografias.</p></div></div>
+      <div class="feature"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><div><h3>Imagens 3D da marca</h3><p>Ilustrações 3D criadas para a Oliver Painting nas cores da marca, com movimento interativo que reage ao rato.</p></div></div>
+    </div>
+    <div>
+      <div class="feature"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12c3-6 13-6 16 0"/><path d="M4 12c3 6 13 6 16 0"/><circle cx="12" cy="12" r="2.5"/></svg></span><div><h3>Animações elegantes</h3><p>Revelação de imagens inspirada na passagem do rolo de pintura, textos animados e transições suaves — respeitando quem prefere movimento reduzido.</p></div></div>
+      <div class="feature"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><div><h3>Rápido e leve</h3><p>Imagens otimizadas (WebP), carregamento progressivo e código dividido por página. Um site rápido melhora a experiência e a posição no Google.</p></div></div>
+      <div class="feature"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></span><div><h3>Acessibilidade</h3><p>Contraste de cores verificado, navegação por teclado, textos alternativos nas imagens e formulário com mensagens de erro claras.</p></div></div>
+      <div class="feature"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><h3>Área de serviço</h3><p>Mapa esquemático do Norte de Portugal com a sede em Braga e as localidades servidas: Porto, Guimarães, Barcelos, Famalicão, Viana do Castelo e Vila Real.</p></div></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 62mm;gap:6mm;align-items:center;margin-top:6mm">
+    <div class="shot-frame"><img src="img/desk-orcamento.jpg" alt=""></div>
+    <img src="img/casa-3d.webp" style="width:100%" alt="">
+  </div>
+  <p class="caption">Formulário de orçamento com pré-visualização da mensagem · render 3D da marca</p>
+
+  <div class="run-foot"><span>JHARD SYSTEMS DEVELOPMENT</span><span>04 / 09</span></div>
+</section>
+
+<!-- ============================== 5. INVESTIMENTO INICIAL ============================== -->
+<section class="page">
+  <div class="run-head"><span class="brand"><span class="mark" style="width:5mm;height:5mm"><svg viewBox="0 0 48 48" width="12" height="12"><path d="M17 10v19a7 7 0 0 1-7 7M26 10v26M38 10v26M26 23h12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>JHARD Systems Development</span><span>03 · Investimento inicial</span></div>
+
+  <p class="kicker">03 — Investimento inicial</p>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10mm">
+    <h2>Criação e publicação<br>do website.</h2>
+    <div style="text-align:right"><p class="price">150 €</p><p class="mono muted" style="font-size:7.4pt;letter-spacing:.14em;margin-top:2mm">VALOR TOTAL DO 1.º MÊS</p></div>
+  </div>
+  <p class="lead">Um único pagamento cobre tudo o que é necessário para o website existir, estar online e funcionar no vosso domínio durante o primeiro mês.</p>
+
+  <div class="cards-2" style="margin-top:8mm">
+    <div class="card">
+      <span class="tag">Design &amp; desenvolvimento</span>
+      <ul class="check" style="margin-top:3mm">
+        <li>Identidade visual do site baseada no logótipo (cores, tipografia, componentes)</li>
+        <li>6 tipos de página: Início, Serviços, Portefólio, Projeto, Orçamento e Contactos</li>
+        <li>Textos profissionais em português de Portugal</li>
+        <li>Animações, transições e imagens 3D da marca</li>
+        <li>Versão adaptada a telemóvel, tablet e computador</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="tag">Funcionalidades</span>
+      <ul class="check" style="margin-top:3mm">
+        <li>Formulário de orçamento ligado ao WhatsApp, com validação dos campos</li>
+        <li>Portefólio com filtros, páginas de projeto e galeria ampliada</li>
+        <li>Seleção e otimização de imagens</li>
+        <li>Página de erro própria e navegação acessível</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="tag">Google &amp; visibilidade</span>
+      <ul class="check" style="margin-top:3mm">
+        <li>SEO local: títulos, descrições e palavras-chave por página</li>
+        <li>Dados estruturados de empresa local e perguntas frequentes</li>
+        <li>Mapa do site (sitemap) e configuração para indexação</li>
+        <li>Imagem de partilha para WhatsApp e redes sociais</li>
+      </ul>
+    </div>
+    <div class="card dark">
+      <span class="tag">Publicação</span>
+      <ul class="check" style="margin-top:3mm">
+        <li><b>Alojamento do 1.º mês</b></li>
+        <li><b>Registo do domínio por 12 meses</b></li>
+        <li>Certificado de segurança SSL (https)</li>
+        <li>Configuração do servidor, cache e compressão</li>
+        <li>Testes finais em todas as páginas</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:7mm"><b>Entrega:</b> o website é entregue publicado e a funcionar, acompanhado de um guia técnico com instruções para atualizações (número de WhatsApp, contactos, projetos do portefólio e imagens).</div>
+
+  <div class="run-foot"><span>JHARD SYSTEMS DEVELOPMENT</span><span>05 / 09</span></div>
+</section>
+
+<!-- ============================== 6. MANUTENÇÃO (1) ============================== -->
+<section class="page">
+  <div class="run-head"><span class="brand"><span class="mark" style="width:5mm;height:5mm"><svg viewBox="0 0 48 48" width="12" height="12"><path d="M17 10v19a7 7 0 0 1-7 7M26 10v26M38 10v26M26 23h12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>JHARD Systems Development</span><span>04 · Manutenção</span></div>
+
+  <p class="kicker">04 — Plano de manutenção</p>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10mm">
+    <h2>O website sempre<br>online, seguro e atual.</h2>
+    <div style="text-align:right"><p class="price accent">40 € <small style="color:var(--muted)">/ mês</small></p><p class="mono muted" style="font-size:7.4pt;letter-spacing:.14em;margin-top:2mm">A PARTIR DO 2.º MÊS</p></div>
+  </div>
+  <p class="lead">Um website não é um trabalho que termina na entrega. A manutenção garante que continua a funcionar, a evoluir com o negócio e que há sempre alguém responsável por ele.</p>
+
+  <div style="margin-top:6mm">
+    <div class="feature"><span class="ico" style="background:var(--cobalt)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span><div><h3>1 · Alojamento mensal</h3><p>O website fica alojado num servidor profissional, disponível 24 horas por dia. Inclui o espaço, o tráfego de visitantes e a renovação do certificado de segurança SSL. Não paga nada à parte pelo alojamento.</p><p class="incl">INCLUI: SERVIDOR · TRÁFEGO · CERTIFICADO SSL · CORREÇÃO DE FALHAS DO SERVIDOR</p></div></div>
+    <div class="feature"><span class="ico" style="background:var(--cobalt)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><div><h3>2 · Segurança dos dados</h3><p>Ligação encriptada (https), cópias de segurança do website, verificação regular do funcionamento e proteção da configuração do servidor. Se algo falhar, o website pode ser reposto rapidamente.</p><p class="incl">INCLUI: HTTPS · CÓPIAS DE SEGURANÇA · MONITORIZAÇÃO · REPOSIÇÃO EM CASO DE FALHA</p></div></div>
+    <div class="feature"><span class="ico" style="background:var(--cobalt)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><h3>3 · Suporte 24 horas / 7 dias</h3><p>Se o website deixar de funcionar, mostrar um erro ou se algo não estiver como deveria, pode contactar-nos a qualquer hora, todos os dias da semana. Problemas que impeçam o funcionamento do site têm prioridade máxima.</p><p class="incl">INCLUI: PROBLEMAS · BUGS · ERROS · SITE EM BAIXO · FORMULÁRIO SEM FUNCIONAR</p></div></div>
+    <div class="feature"><span class="ico" style="background:var(--cobalt)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div><h3>4 · Atualizações semanais</h3><p>Todas as semanas o website é revisto: páginas, ligações, formulário de orçamento, velocidade e apresentação em telemóvel. As atualizações técnicas necessárias são feitas sem que tenha de pedir.</p><p class="incl">INCLUI: REVISÃO SEMANAL · ATUALIZAÇÕES TÉCNICAS · CORREÇÕES PREVENTIVAS</p></div></div>
+  </div>
+
+  <div class="run-foot"><span>JHARD SYSTEMS DEVELOPMENT</span><span>06 / 09</span></div>
+</section>
+
+<!-- ============================== 7. MANUTENÇÃO (2) ============================== -->
+<section class="page">
+  <div class="run-head"><span class="brand"><span class="mark" style="width:5mm;height:5mm"><svg viewBox="0 0 48 48" width="12" height="12"><path d="M17 10v19a7 7 0 0 1-7 7M26 10v26M38 10v26M26 23h12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>JHARD Systems Development</span><span>04 · Manutenção</span></div>
+
+  <div>
+    <div class="feature" style="border-top:0"><span class="ico" style="background:var(--cobalt)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg></span><div><h3>5 · Alterações a pedido</h3><p>Sempre que precisar de mudar algo, basta pedir. Tratamos das alterações por si — não precisa de conhecimentos técnicos nem de mexer no website.</p><p class="incl">EXEMPLOS: NOVOS PROJETOS NO PORTEFÓLIO · FOTOGRAFIAS · TEXTOS · SERVIÇOS · CONTACTOS · HORÁRIOS · LOCALIDADES</p></div></div>
+    <div class="feature"><span class="ico" style="background:var(--cobalt)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg></span><div><h3>6 · Melhorias e novas funções</h3><p>O website evolui com o negócio. Propomos e implementamos melhorias e adicionamos novas funções ao website quando fizerem sentido — por exemplo, uma nova secção, testemunhos de clientes, uma página para um novo serviço ou integração com redes sociais.</p><p class="incl">INCLUI: NOVAS SECÇÕES · NOVAS PÁGINAS · MELHORIAS DE DESIGN · NOVAS FUNCIONALIDADES</p></div></div>
+    <div class="feature"><span class="ico" style="background:var(--cobalt)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><div><h3>7 · Gestão das ferramentas</h3><p>Tratamos de toda a parte técnica associada ao website, para que se possa concentrar no vosso trabalho.</p><p class="incl">INCLUI: DOMÍNIO · ALOJAMENTO · CERTIFICADO SSL · GOOGLE SEARCH CONSOLE · APOIO NO PERFIL GOOGLE DA EMPRESA · LIGAÇÃO AO WHATSAPP</p></div></div>
+  </div>
+
+  <h3 style="margin-top:9mm">Com e sem manutenção</h3>
+  <table style="margin-top:3mm">
+    <tr><th>Situação</th><th>Sem manutenção</th><th>Com manutenção JHARD</th></tr>
+    <tr><td>O site deixa de funcionar</td><td class="muted">Tem de encontrar quem resolva</td><td><b>Suporte 24/7, prioridade máxima</b></td></tr>
+    <tr><td>Novo trabalho para o portefólio</td><td class="muted">Precisa de conhecimentos técnicos</td><td><b>Envia as fotos, nós publicamos</b></td></tr>
+    <tr><td>Alojamento e SSL</td><td class="muted">Contratar e renovar por conta própria</td><td><b>Incluído e gerido</b></td></tr>
+    <tr><td>Segurança e cópias</td><td class="muted">Sem garantias</td><td><b>Cópias e monitorização</b></td></tr>
+    <tr><td>Evolução do site</td><td class="muted">Orçamentos avulsos</td><td><b>Melhorias incluídas</b></td></tr>
+  </table>
+
+  <div class="run-foot"><span>JHARD SYSTEMS DEVELOPMENT</span><span>07 / 09</span></div>
+</section>
+
+<!-- ============================== 8. PAGAMENTOS + SUPORTE ============================== -->
+<section class="page">
+  <div class="run-head"><span class="brand"><span class="mark" style="width:5mm;height:5mm"><svg viewBox="0 0 48 48" width="12" height="12"><path d="M17 10v19a7 7 0 0 1-7 7M26 10v26M38 10v26M26 23h12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>JHARD Systems Development</span><span>05 · Pagamentos · 06 · Suporte</span></div>
+
+  <p class="kicker">05 — Plano de pagamentos</p>
+  <h2>Valores claros, sem surpresas.</h2>
+
+  <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:8mm;margin-top:7mm;align-items:start">
+    <table>
+      <tr><th>Período</th><th>Descrição</th><th class="r">Valor</th></tr>
+      <tr><td><b>Mês 1</b></td><td>Criação do website + alojamento do 1.º mês + domínio (12 meses)</td><td class="r"><b>150 €</b></td></tr>
+      <tr><td>Mês 2</td><td>Manutenção mensal</td><td class="r">40 €</td></tr>
+      <tr><td>Mês 3</td><td>Manutenção mensal</td><td class="r">40 €</td></tr>
+      <tr><td>…</td><td class="muted">e assim sucessivamente</td><td class="r">40 €</td></tr>
+      <tr><td>Mês 12</td><td>Manutenção mensal</td><td class="r">40 €</td></tr>
+      <tr class="total"><td colspan="2">Total do 1.º ano (150 € + 11 × 40 €)</td><td class="r">590 €</td></tr>
+    </table>
+    <div class="card dark">
+      <span class="tag">Em resumo</span>
+      <p style="margin-top:4mm;font-size:10pt;color:rgba(255,255,255,.82)">No primeiro mês paga <b style="color:#fff">150 €</b> e recebe o website completo e publicado. A partir do segundo mês, paga <b style="color:#fff">40 € por mês</b> pela manutenção — que inclui o alojamento.</p>
+      <p style="margin-top:4mm;font-size:9pt;color:rgba(255,255,255,.6)">Valores em euros. A data de pagamento da mensalidade é combinada diretamente com o cliente.</p>
+    </div>
+  </div>
+
+  <p class="kicker" style="margin-top:14mm">06 — Como funciona o suporte</p>
+  <h2 style="font-size:21pt">Um pedido, uma solução.</h2>
+  <div class="steps" style="margin-top:6mm">
+    <div><b>Contacta-nos</b>Por WhatsApp, telefone ou email, a qualquer hora.</div>
+    <div><b>Analisamos</b>Identificamos o problema ou o pedido e confirmamos o que vai ser feito.</div>
+    <div><b>Resolvemos</b>Erros e falhas têm prioridade máxima; alterações são agendadas consigo.</div>
+    <div><b>Confirmamos</b>Avisamos quando está concluído para que possa verificar.</div>
+  </div>
+  <div class="card" style="margin-top:6mm;display:grid;grid-template-columns:repeat(3,1fr);gap:4mm">
+    <div><p class="mono muted" style="font-size:6.8pt;letter-spacing:.16em">WHATSAPP · TELEFONE</p><p style="margin-top:1.5mm"><b>+351 928 411 213</b></p></div>
+    <div><p class="mono muted" style="font-size:6.8pt;letter-spacing:.16em">EMAIL</p><p style="margin-top:1.5mm"><b style="font-size:9pt">joaohenriqueaalves@gmail.com</b></p></div>
+    <div><p class="mono muted" style="font-size:6.8pt;letter-spacing:.16em">DISPONIBILIDADE</p><p style="margin-top:1.5mm"><b>24 horas · 7 dias</b></p></div>
+  </div>
+
+  <div class="run-foot"><span>JHARD SYSTEMS DEVELOPMENT</span><span>08 / 09</span></div>
+</section>
+
+<!-- ============================== 9. CONDIÇÕES + ACEITAÇÃO ============================== -->
+<section class="page">
+  <div class="run-head"><span class="brand"><span class="mark" style="width:5mm;height:5mm"><svg viewBox="0 0 48 48" width="12" height="12"><path d="M17 10v19a7 7 0 0 1-7 7M26 10v26M38 10v26M26 23h12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span>JHARD Systems Development</span><span>07 · Condições</span></div>
+
+  <p class="kicker">07 — Condições gerais</p>
+  <h2>Transparência em<br>cada ponto.</h2>
+
+  <div class="terms" style="margin-top:7mm">
+    <section><h4>1. Pagamento inicial</h4><p>O valor de 150 € corresponde ao primeiro mês e inclui a criação do website, o alojamento desse mês e o registo do domínio por 12 meses.</p></section>
+    <section><h4>2. Mensalidade</h4><p>A partir do segundo mês é cobrada a mensalidade de manutenção de 40 €, que inclui o alojamento e todos os serviços descritos na secção 04.</p></section>
+    <section><h4>3. Domínio</h4><p>O domínio é registado em nome da Oliver Painting. A renovação anual a partir do segundo ano está incluída na mensalidade de manutenção enquanto o plano estiver ativo.</p></section>
+    <section><h4>4. Propriedade</h4><p>O domínio, a marca, o logótipo, os textos e as fotografias são propriedade da Oliver Painting.</p></section>
+    <section><h4>5. Conteúdos</h4><p>As fotografias de demonstração serão substituídas por fotografias reais de trabalhos da Oliver Painting, fornecidas pelo cliente, sem custo adicional.</p></section>
+    <section><h4>6. Âmbito da manutenção</h4><p>Alterações, melhorias e novas funções no website estão incluídas. Projetos de natureza diferente (por exemplo, loja online, área de clientes ou aplicação móvel) são orçamentados à parte, sempre com aprovação prévia do cliente.</p></section>
+    <section><h4>7. Serviços de terceiros</h4><p>Serviços pagos de outras empresas — como publicidade no Google ou nas redes sociais, sessões fotográficas profissionais ou contas de email pagas — não estão incluídos.</p></section>
+    <section><h4>8. Cancelamento</h4><p>A manutenção não tem período de fidelização e pode ser cancelada com 30 dias de aviso prévio. Em caso de cancelamento, são entregues os ficheiros do website para que possa ser alojado noutro serviço.</p></section>
+  </div>
+
+  <div class="card" style="margin-top:4mm;background:var(--ink);color:#fff;border:0;display:flex;align-items:center;gap:6mm">
+    <span class="mark" style="width:12mm;height:12mm;flex:none"><svg viewBox="0 0 48 48" width="30" height="30"><path d="M17 10v19a7 7 0 0 1-7 7M26 10v26M38 10v26M26 23h12" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/><circle cx="38" cy="41.5" r="2.4" fill="#b9c8ff"/></svg></span>
+    <p style="font-size:9.6pt;color:rgba(255,255,255,.8)">A JHARD Systems Development compromete-se a manter o website da Oliver Painting <b style="color:#fff">online, seguro, atualizado e sempre acompanhado</b> — para que o website trabalhe pelo vosso negócio todos os dias.</p>
+  </div>
+
+  <div style="margin-top:9mm;display:flex;justify-content:space-between;align-items:flex-end;gap:10mm">
+    <div>
+      <p class="kicker">Contacto</p>
+      <p style="margin-top:3mm;font-size:10pt"><b>JHARD Systems Development</b></p>
+      <p class="muted" style="font-size:9pt;margin-top:1mm">+351 928 411 213 · joaohenriqueaalves@gmail.com</p>
+    </div>
+    <p class="mono muted" style="font-size:7pt;letter-spacing:.16em;text-align:right">OBRIGADO PELA CONFIANÇA</p>
+  </div>
+
+  <div class="run-foot"><span>JHARD SYSTEMS DEVELOPMENT</span><span>09 / 09</span></div>
+</section>
+
+</body>
+</html>

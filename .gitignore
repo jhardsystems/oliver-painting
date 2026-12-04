@@ -1,0 +1,10 @@
+node_modules/
+dist/
+oliver-painting-hostgator.zip
+*.log
+.DS_Store
+preview/
+
+.claude/settings.local.json
+*.zip
+*.mp4
